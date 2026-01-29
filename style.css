@@ -1,0 +1,372 @@
+/* 1. Подключение шрифтов и общие стили */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
+:root {
+    --bg-color: #22272e;
+    --main-blue: #4895ef;
+    --sub-color: #64748b;
+    --text-color: #e2e8f0;
+    --error-color: #ef6c75;
+}
+
+body {
+    font-family: 'Roboto Mono', monospace;
+    background: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding-top: 60px;
+    height: 100vh;
+}
+
+/* 2. Основной контейнер игры */
+#game-container {
+    width: 100%; /* Позволим контейнеру быть гибким */
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#text {
+    position: relative;
+    width: 100%;
+    height: 120px; /* Немного увеличим высоту для комфорта */
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    margin: 40px auto;
+    /* Эффект плавного появления/исчезновения слов */
+    mask-image: linear-gradient(to right, transparent, black 25%, black 75%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 25%, black 75%, transparent);
+}
+
+#text-display {
+    display: flex;
+    flex-wrap: nowrap; /* Строго в одну линию */
+    white-space: nowrap;
+    position: absolute;
+    left: 50%; /* Центрируем начало относительно каретки */
+    top: 50%;
+    transform: translateY(-50%); /* Только вертикальное центрирование здесь */
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#text-display span {
+    display: inline-block;
+    font-size: 70px; /* Единый крупный шрифт */
+    line-height: 1;
+    color: var(--sub-color);
+    letter-spacing: 1px;
+}
+
+/* Цвет для уже набранных символов */
+#text-display span.correct {
+    color: var(--main-blue); /* Или твой основной цвет текста */
+}
+
+#text-display span.incorrect {
+    color: #ef6c75; /* Цвет ошибки */
+}
+
+#caret {
+    position: absolute;
+    left: 50%; /* Фиксируем каретку строго по центру */
+    top: 50%;
+    transform: translate(-50%, -40%); /* Идеальный центр */
+    width: 5px;
+    height: 70px;
+    background-color: var(--main-blue);
+    z-index: 10;
+    border-radius: 2px;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.correct { color: var(--text-color); }
+.incorrect { 
+    color: var(--error-color); 
+    border-bottom: 2px solid var(--error-color); 
+}
+
+/* 3. Меню и прогресс */
+.menu-btn, .menu-item {
+    background: none;
+    border: none;
+    color: #64748b !important; /* Тот самый серый цвет */
+    cursor: pointer;
+    font-family: 'Roboto Mono', monospace;
+    font-weight: bold;
+    font-size: 14px;
+    transition: 0.2s;
+    text-transform: lowercase;
+}
+
+.menu-btn:hover {
+    color: #e2e8f0 !important; /* Светлеет при наведении */
+}
+
+.menu-icon-svg {
+    width: 16px;
+    height: 16px;
+    color: #64748b; /* Такой же серый, как у неактивных кнопок */
+    margin-right: -5px; /* Небольшой отступ к тексту */
+    display: block;
+}
+
+/* Если хочешь, чтобы она тоже подсвечивалась при наведении на блок */
+.menu-group-wrapper:hover .menu-icon-svg {
+    color: #e2e8f0;
+}
+
+.active-mode {
+    color: #4895ef !important; /* Голубой для активной кнопки */
+}
+
+.menu-container {
+    display: flex;
+    gap: 20px;
+    background: #2d333b;
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--sub-color);
+    margin-bottom: 20px;
+}
+
+.active-mode { color: var(--main-blue) !important; }
+
+.progress-container {
+    width: 600px;
+    height: 4px;
+    background: rgba(100, 116, 139, 0.1);
+    margin: 0px auto 10px auto;
+    margin-bottom: 5px;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+#progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #4895ef;
+    transition: width 0.2s ease;
+}
+
+/* 4. ОКНО РЕЗУЛЬТАТА (Исправленная сетка) */
+.result {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #1c2128;
+    padding: 60px;
+    border-radius: 20px;
+    width: 850px;
+    z-index: 9999;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    display: none; /* Управляется через JS */
+}
+
+.result-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 60px;
+}
+
+/* Левая часть: WPM и Accuracy */
+.result-main {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    min-width: 180px;
+}
+
+.res-label {
+    color: var(--sub-color);
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.res-value {
+    font-size: 50px;
+    line-height: 1;
+    color: var(--main-blue);
+    font-weight: 700;
+}
+
+/* Правая часть: Сетка с деталями */
+.result-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.detail-row {
+    display: flex;
+    gap: 80px; /* Фиксированный отступ между колонками */
+}
+
+.detail-item {
+    min-width: 140px; /* Колонки не будут прыгать */
+}
+
+.res-value-small {
+    font-size: 26px;
+    color: var(--text-color);
+}
+
+/* Стили для чисел статистики */
+#res-correct { color: var(--text-color); }
+#res-incorrect { color: var(--error-color); }
+#res-missed { color: var(--sub-color); }
+
+/* Разделитель */
+.result-divider {
+    width: 2px;
+    height: 160px;
+    background: #334155;
+}
+
+/* 5. Кнопка рестарта */
+.result-actions {
+    margin-top: 50px;
+    text-align: center;
+}
+
+.restart-btn {
+    background: none;
+    border: none;
+    color: var(--sub-color);
+    font-size: 32px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.restart-btn:hover {
+    color: var(--main-blue);
+    transform: rotate(45deg);
+}
+
+.stats{
+    display: none;
+}
+
+.hidden {
+    display: none !important; 
+}
+
+#input { 
+    position: absolute; 
+    opacity: 0; 
+}
+
+.result-content {
+    display: flex;
+    justify-content: flex-start; /* Начинаем от левого края */
+    align-items: flex-start;
+    gap: 100px; /* Большой зазор между колонками как на скрине */
+    text-align: left;
+}
+
+/* Левая часть */
+.result-main-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    min-width: 150px;
+}
+
+/* Правая часть (сетка) */
+.result-info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 50px; /* Расстояние между верхней и нижней строчкой */
+    flex: 1;
+}
+
+.info-row {
+    display: flex;
+    justify-content: flex-start;
+    gap: 80px; /* Равное расстояние между элементами в строке */
+}
+
+.info-item {
+    min-width: 130px; /* Гарантирует, что колонки в разных строках совпадут */
+}
+
+/* Стили текста */
+.res-label {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 8px;
+    text-transform: lowercase;
+}
+
+.res-value {
+    font-size: 64px;
+    color: #4895ef;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.res-data {
+    font-size: 24px;
+    color: #e2e8f0;
+}
+
+#res-correct { color: #e2e8f0; }
+
+/* Контейнер для трех блоков */
+.top-settings {
+    display: flex;
+    justify-content: center;
+    gap: 10px; /* Расстояние между "островками" */
+    margin-bottom: 40px;
+}
+
+/* Стиль каждого отдельного островка */
+.menu-group-wrapper {
+    background: #2d333b; /* Цвет фона плашки */
+    padding: 8px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.menu-icon {
+    color: #64748b;
+    font-size: 14px;
+    margin-right: -5px;
+}
+
+/* Кнопка рестарта под текстом */
+.bottom-actions {
+    margin-top: 10px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.restart-btn-main {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.restart-btn-main:hover {
+    color: #e2e8f0;
+    transform: rotate(45deg); /* Эффект поворота */
+}

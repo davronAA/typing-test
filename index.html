@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title>Typing trainer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Typing Test</h1>
+
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="text">
+        <div id="caret"></div> <div id="text-display"></div> </div>
+    
+    <input
+	type="text"
+	id="input"
+	autofocus
+	autocomplete="off"
+	placeholder="Начните печатать...">
+
+    <div class="stats">
+	    <span><span id="time">0</span> c</span>
+	    <span></span><span id="wpm">0</span> WPM</span>
+	    <span><span id="accuracy">100</span>%</span>
+    </div>
+
+    <div class="top-settings">
+        <div class="menu-group-wrapper">
+            <svg class="menu-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+    
+            <button class="menu-btn active-mode" id="btn-en" onclick="changeLang('en')">english</button>
+            <button class="menu-btn" id="btn-ru" onclick="changeLang('ru')">russian</button>
+        </div>
+
+        <div class="menu-group-wrapper">
+            <span class="menu-item active-mode" id="mode-words" onclick="changeMode('words')">words</span>
+            <span class="menu-item" id="mode-time" onclick="changeMode('time')">time</span>
+            <span class="menu-item">quotes</span>
+        </div>
+
+        <div class="menu-group-wrapper" id="group-words">
+            <button class="menu-btn count-btn active-mode" onclick="changeCount(10, this)">10</button>
+            <button class="menu-btn count-btn" onclick="changeCount(25, this)">25</button>
+            <button class="menu-btn count-btn" onclick="changeCount(50, this)">50</button>
+            <button class="menu-btn count-btn" onclick="changeCount(100, this)">100</button>
+        </div>
+
+        <div class="menu-group-wrapper hidden" id="group-time">
+            <button class="menu-btn time-btn" onclick="changeTimeLimit(15, this)">15s</button>
+            <button class="menu-btn time-btn active-mode" onclick="changeTimeLimit(30, this)">30s</button>
+            <button class="menu-btn time-btn" onclick="changeTimeLimit(60, this)">1m</button>
+        </div>
+    </div>
+
+    <div id="game-container">
+        
+    
+        <div id="text"></div>
+
+        <div class="bottom-actions">
+            <button class="restart-btn-main" onclick="restart()" title="Restart (Tab)">
+                ↻
+            </button>
+        </div>
+    </div>
+
+    
+
+    <script src="words_en.js"></script>
+    <script src="words_ru.js"></script>
+    <script src="script.js"></script>
+
+    <div id="result" class="result hidden">
+        <div class="result-content">
+            <div class="result-main-stats">
+                <div class="stat-box">
+                    <div class="res-label">wpm</div>
+                    <div id="res-wpm" class="res-value">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="res-label">accuracy</div>
+                    <div class="res-value"><span id="res-accuracy">0</span>%</div>
+                </div>
+            </div>
+
+            <div class="result-info-grid">
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="res-label">test type</div>
+                        <div id="res-type" class="res-data">english 10</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="res-label">duration</div>
+                        <div id="res-duration" class="res-data">0s</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="res-label">date</div>
+                        <div id="res-date" class="res-data">26 Jan 2026</div>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="res-label">cpm</div>
+                        <div id="res-cpm" class="res-data">0</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="res-label">characters</div>
+                        <div class="res-data">
+                            <span id="res-correct">0</span>/<span id="res-incorrect" style="color: #ef6c75;">0</span>/<span id="res-extra" style="color: #7e2a33;">0</span>/<span id="res-missed" style="color: #646669;">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-actions">
+            <button class="restart-btn" onclick="restart()">↻</button>
+        </div>
+    </div>
+
+    
+
+
+</body>
+</html>
+
+
